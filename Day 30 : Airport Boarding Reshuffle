@@ -1,0 +1,80 @@
+Problem statement: An airport gate processes passengers using a boarding queue. Passengers are numbered 1, 2, 3, ... in the order they will eventually arrive at the gate (passenger 1 always arrives before passenger 2, and so on).
+
+You are given a sequence of m operations, each of one of three types:
+
+A — The next passenger (in increasing order of id, starting from 1) arrives and joins the back of the current boarding queue.
+P x — If passenger x is currently present anywhere in the queue, they are immediately moved to the front of the queue (a priority reshuffle). If passenger x has not yet arrived, or has already boarded, or is otherwise not in the queue, this operation has no effect.
+B — The passenger currently at the front of the queue boards the plane and is removed from the queue; print their id. If the queue is empty at this moment, print 0 instead (no one boards).
+
+// code
+#include <iostream>
+#include <vector>
+#include <string>
+#include <list>
+#include <sstream>
+#include <algorithm>
+
+std::vector<int> process_operations(int n, int m, const std::vector<std::string>& operations) {
+    std::vector<int> results;
+    std::list<int> q;
+    int next_passenger = 1;
+
+    for (size_t i = 0; i < operations.size(); ++i) {
+        std::stringstream ss(operations[i]);
+        char op;
+        if (!(ss >> op)) continue;
+
+        if (op == 'A') {
+            q.push_back(next_passenger++);
+        } else if (op == 'B') {
+            if (q.empty()) {
+                results.push_back(0);
+            } else {
+                results.push_back(q.front());
+                q.pop_front();
+            }
+        } else if (op == 'P') {
+            int x;
+            if (!(ss >> x) && i + 1 < operations.size()) {
+                std::stringstream next_ss(operations[++i]);
+                next_ss >> x;
+            }
+            auto it = std::find(q.begin(), q.end(), x);
+            if (it != q.end()) {
+                q.erase(it);
+                q.push_front(x);
+            }
+        }
+    }
+
+    return results;
+}
+
+int main() {
+    std::ios_base::sync_with_stdio(false);
+    std::cin.tie(NULL);
+
+    int n, m;
+    if (!(std::cin >> n >> m)) return 0;
+
+    std::vector<std::string> operations;
+    std::string line;
+
+    while (operations.size() < static_cast<size_t>(m) && std::cin >> line) {
+        if (line == "P") {
+            std::string id;
+            std::cin >> id;
+            operations.push_back(line + " " + id);
+        } else {
+            operations.push_back(line);
+        }
+    }
+
+    std::vector<int> results = process_operations(n, m, operations);
+
+    for (const auto& result : results) {
+        std::cout << result << "\n";
+    }
+
+    return 0;
+}
